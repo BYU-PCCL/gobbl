@@ -114,8 +114,18 @@ export default function DashboardPage() {
           talk turkey?
         </h1>
         <p className="mt-3 font-body text-sm leading-snug text-ink-soft lg:mt-5 lg:text-base">
-          One conversation a day. The Flock&apos;s already gathering.
+          {userData.recentDebates.length === 0
+            ? "Pick a topic and practice a conversation with an AI partner who disagrees."
+            : "One conversation a day. The Flock's already gathering."}
         </p>
+        {/* Link styled as Button primary/lg: Button renders a <button>, which must not nest in an <a>. */}
+        <Link
+          href="/chat"
+          data-track="home-start"
+          className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 font-body text-base font-semibold text-white shadow-soft transition-[background-color,color,box-shadow,transform] duration-150 hover:bg-gobbl-600 hover:shadow-lift focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 active:scale-[0.98] active:bg-gobbl-700 sm:w-auto"
+        >
+          {userData.recentDebates.length === 0 ? "Start your first conversation" : "Start a conversation"}
+        </Link>
       </div>
 
       {/* Hero: turkey + XP */}
@@ -129,7 +139,7 @@ export default function DashboardPage() {
             <AvatarWithItems stage={userData.level} size={180} equipped={userData.equippedCosmetics} animate />
           </div>
           <div className="flex-1">
-            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+            <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
               Level {userData.level} · {userData.levelInfo.name}
             </div>
             <div className="mt-1 font-display text-[22px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[32px]">
@@ -145,11 +155,11 @@ export default function DashboardPage() {
                 levelName={userData.levelInfo.name}
                 showLabel={false}
               />
-              <div className="mt-1.5 flex justify-between">
-                <span className="font-mono text-[10px] text-ink-muted num-tabular">
+              <div className="mt-1.5 flex flex-wrap justify-between gap-x-2">
+                <span className="whitespace-nowrap font-mono text-[11px] text-ink-muted num-tabular">
                   {userData.levelInfo.xpProgress} / {userData.levelInfo.xpForNext} XP
                 </span>
-                <span className="font-mono text-[10px] font-semibold text-primary num-tabular">
+                <span className="whitespace-nowrap font-mono text-[11px] font-semibold text-primary num-tabular">
                   {userData.levelInfo.xpForNext - userData.levelInfo.xpProgress > 0
                     ? `+${userData.levelInfo.xpForNext - userData.levelInfo.xpProgress} to ${LEVELS[userData.level]?.name ?? "next"}`
                     : "Max level"}
@@ -214,7 +224,7 @@ export default function DashboardPage() {
                   <div className="truncate font-body text-sm font-semibold text-ink">
                     {debate.topic}
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-muted">
+                  <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
                     {debate.difficulty}
                   </div>
                 </div>

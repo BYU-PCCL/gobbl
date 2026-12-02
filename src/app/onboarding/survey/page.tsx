@@ -67,13 +67,13 @@ export default function OnboardingSurveyPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-roost-50 px-4 py-16">
-      <div className="w-full max-w-md">
+    <div className="flex min-h-dvh flex-col bg-bg font-body">
+      <div className="mx-auto w-full max-w-md flex-1 px-4 pb-8 pt-10 sm:pt-16">
         <header className="mb-6 text-center">
-          <h1 className="font-display text-2xl font-bold text-roost-700">
+          <h1 className="font-display text-2xl font-bold text-ink">
             {introPoint ? "How Gobbl works" : "About you"}
           </h1>
-          <p className="mt-1 text-sm text-roost-500">
+          <p className="mt-1 text-sm text-ink-soft">
             {introPoint ? "Three things to know before you start." : "A few questions before you start."}
           </p>
         </header>
@@ -81,15 +81,15 @@ export default function OnboardingSurveyPage() {
         <ProgressDots total={totalSteps} current={step} />
 
         {introPoint && (
-          <div className="mt-8 rounded-2xl border-2 border-roost-200 bg-white px-5 py-6">
-            <h2 className="font-display text-xl font-bold text-roost-700">{introPoint.title}</h2>
-            <p className="mt-2 text-base leading-relaxed text-roost-600">{introPoint.body}</p>
+          <div className="mt-8 min-h-[12rem] rounded-2xl border border-line bg-surface px-5 py-6">
+            <h2 className="font-display text-xl font-bold text-ink">{introPoint.title}</h2>
+            <p className="mt-2 text-base leading-relaxed text-ink-soft">{introPoint.body}</p>
           </div>
         )}
 
         {question && (
           <div className="mt-8">
-            <h2 className="mb-4 font-display text-lg font-semibold text-roost-700">
+            <h2 className="mb-4 font-display text-lg font-semibold text-ink">
               {question.prompt}
             </h2>
             <QuestionInput
@@ -101,8 +101,10 @@ export default function OnboardingSurveyPage() {
         )}
 
         {error && <p className="mt-4 text-sm text-plume-500">{error}</p>}
+      </div>
 
-        <div className="mt-8 flex justify-between gap-3">
+      <div className="sticky bottom-0 border-t border-line bg-bg py-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        <div className="mx-auto flex w-full max-w-md justify-between gap-3 px-4">
           <Button
             variant="secondary"
             disabled={step === 0 || submitting}
@@ -126,7 +128,7 @@ function ProgressDots({ total, current }: { total: number; current: number }) {
         <span
           key={i}
           className={`h-2 w-2 rounded-full transition-colors ${
-            i <= current ? "bg-gobbl-500" : "bg-roost-200"
+            i <= current ? "bg-primary" : "bg-line"
           }`}
         />
       ))}
@@ -134,9 +136,9 @@ function ProgressDots({ total, current }: { total: number; current: number }) {
   );
 }
 
-const OPTION_CLASS = "rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold transition-colors";
-const OPTION_SELECTED = "border-gobbl-500 bg-gobbl-500/10 text-gobbl-700";
-const OPTION_IDLE = "border-roost-200 bg-white text-roost-700 hover:border-gobbl-300";
+const OPTION_CLASS = "rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition-colors";
+const OPTION_SELECTED = "border-primary bg-primary-soft text-ink";
+const OPTION_IDLE = "border-line bg-surface text-ink hover:border-ink-muted";
 
 function QuestionInput({
   question,
@@ -168,33 +170,7 @@ function QuestionInput({
     );
   }
   if (question.type === "multi-choice") {
-    const picked = Array.isArray(value) ? value : [];
-    const atCap = picked.length >= question.maxSelections;
-    return (
-      <div className="flex flex-col gap-2">
-        {question.options.map((opt) => {
-          const selected = picked.includes(opt.value);
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              data-track={`survey:${question.key}:${opt.value}`}
-              aria-pressed={selected}
-              disabled={!selected && atCap}
-              onClick={() =>
-                onChange(selected ? picked.filter((v) => v !== opt.value) : [...picked, opt.value])
-              }
-              className={`${OPTION_CLASS} ${selected ? OPTION_SELECTED : OPTION_IDLE} disabled:cursor-not-allowed disabled:opacity-40`}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-        <span className="text-right text-xs text-roost-400">
-          {picked.length} of {question.maxSelections} selected
-        </span>
-      </div>
-    );
+    return <MultiChoiceInput question={question} value={value} onChange={onChange} />;
   }
   const text = typeof value === "string" ? value : "";
   return (
@@ -204,12 +180,63 @@ function QuestionInput({
         onChange={(e) => onChange(e.target.value.slice(0, question.maxLength))}
         maxLength={question.maxLength}
         rows={3}
-        className="rounded-xl border-2 border-roost-200 bg-white px-md py-3 text-sm text-roost-700 focus:border-gobbl-500 focus:outline-none"
+        className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink focus:border-primary focus:outline-none"
         placeholder="Type your answer…"
       />
-      <span className="text-right text-xs text-roost-400">
+      <span className="text-right text-xs text-ink-muted">
         {text.length}/{question.maxLength}
       </span>
+    </div>
+  );
+}
+
+function MultiChoiceInput({
+  question,
+  value,
+  onChange,
+}: {
+  question: Extract<SurveyQuestion, { type: "multi-choice" }>;
+  value: SurveyAnswer;
+  onChange: (v: SurveyAnswer) => void;
+}) {
+  const [capHint, setCapHint] = useState(false);
+  const picked = Array.isArray(value) ? value : [];
+  const atCap = picked.length >= question.maxSelections;
+  const capWord = question.maxSelections === 3 ? "three" : question.maxSelections;
+  return (
+    <div className="flex flex-col gap-2">
+      {question.options.map((opt) => {
+        const selected = picked.includes(opt.value);
+        const blocked = !selected && atCap;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            data-track={`survey:${question.key}:${opt.value}`}
+            aria-pressed={selected}
+            aria-disabled={blocked ? "true" : undefined}
+            onClick={() => {
+              if (blocked) {
+                setCapHint(true);
+                return;
+              }
+              setCapHint(false);
+              onChange(selected ? picked.filter((v) => v !== opt.value) : [...picked, opt.value]);
+            }}
+            className={`${OPTION_CLASS} ${selected ? OPTION_SELECTED : OPTION_IDLE} ${blocked ? "opacity-40" : ""}`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+      <div className="flex items-start justify-between gap-3">
+        <span role="status" className="text-xs font-semibold text-primary">
+          {capHint ? `You've picked ${capWord}. Unpick one to change.` : ""}
+        </span>
+        <span className="shrink-0 text-right text-xs text-ink-muted">
+          {picked.length} of {question.maxSelections} selected
+        </span>
+      </div>
     </div>
   );
 }

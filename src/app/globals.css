@@ -40,6 +40,15 @@
     font-feature-settings: "ss01", "cv11";  /* DM Sans stylistic tweaks */
   }
 
+  /* Signed-in app (AppShell): the document itself never scrolls, only the shell's regions do. */
+  html.app-locked,
+  html.app-locked body {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   /* Tighter heading defaults — Harvest spec */
   h1, h2, h3, h4 {
     @apply font-display;

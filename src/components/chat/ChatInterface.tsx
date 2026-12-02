@@ -5,6 +5,8 @@ import { Button } from "../ui/Button";
 import { MessageBubble } from "./MessageBubble";
 import { Icon } from "../ui/Icon";
 import { FlatTurkey } from "../gamification/FlatTurkey";
+import { AutoGrowTextarea } from "../ui/AutoGrowTextarea";
+import { MAX_MESSAGE_CHARS } from "@/lib/chatLimits";
 import type { EquippedCosmetics } from "@/lib/shop";
 
 export interface ChatMsg {
@@ -38,8 +40,6 @@ interface ChatInterfaceProps {
   onMessagesChange?: (messages: ChatMsg[]) => void;
 }
 
-const TEXTAREA_MAX_HEIGHT_PX = 200;
-const MAX_CHARS = 500;
 
 /**
  * Debate arena interface — Harvest direction.
@@ -64,12 +64,26 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
   const [turnNumber, setTurnNumber] = useState(initialUserTurns);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lastBubbleRef = useRef<HTMLDivElement>(null);
+  const prevCountRef = useRef(initialMessages.length);
+  const mountedRef = useRef(false);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior });
   }, []);
 
   useEffect(() => {
+    const grew = messages.length > prevCountRef.current;
+    prevCountRef.current = messages.length;
+    const isInitial = !mountedRef.current;
+    mountedRef.current = true;
+    const el = lastBubbleRef.current;
+    const region = scrollRef.current;
+    // A new partner reply can be long: show its start, not just its end.
+    if (grew && !isInitial && messages[messages.length - 1]?.role === "assistant" && el && region) {
+      region.scrollTo({ top: Math.max(0, el.offsetTop - 12), behavior: "smooth" });
+      return;
+    }
     scrollToBottom();
   }, [messages, loading, scrollToBottom]);
 
@@ -86,16 +100,6 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
   useEffect(() => {
     onMessagesChange?.(messages);
   }, [messages, onMessagesChange]);
-
-  // Auto-grow textarea
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    const next = Math.min(el.scrollHeight, TEXTAREA_MAX_HEIGHT_PX);
-    el.style.height = `${next}px`;
-    el.style.overflowY = el.scrollHeight > TEXTAREA_MAX_HEIGHT_PX ? "auto" : "hidden";
-  }, [input]);
 
   const sendMessage = async (finish = false) => {
     if (!input.trim() && !finish) return;
@@ -191,8 +195,8 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
       {/* Turn progress bar */}
       <div className="border-b border-line px-4 py-2 sm:px-8">
       <div className="mx-auto flex max-w-3xl items-center gap-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
-          Round {turnNumber}/{maxTurns}
+        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
+          Message {Math.min(turnNumber + 1, maxTurns)} of {maxTurns}
         </span>
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg">
           <div
@@ -209,16 +213,17 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
       </div>
 
       {/* Scroll region */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-8">
+      <div ref={scrollRef} className="relative flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-3.5">
         {messages.map((m, i) => (
-          <MessageBubble
-            key={i}
-            role={m.role}
-            content={m.content}
-            civilityScore={m.civilityScore}
-            feedback={m.feedback}
-          />
+          <div key={i} ref={i === messages.length - 1 ? lastBubbleRef : undefined}>
+            <MessageBubble
+              role={m.role}
+              content={m.content}
+              civilityScore={m.civilityScore}
+              feedback={m.feedback}
+            />
+          </div>
         ))}
         {loading && (
           <div className="flex gap-2">
@@ -248,15 +253,22 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
             </Button>
           </div>
         ) : (
+          <>
+          {turnNumber === 0 && (
+            <p className="mb-2 font-body text-xs text-ink-soft">
+              Up to {maxTurns} messages. Wrap up whenever you&apos;re done.
+            </p>
+          )}
+          <div className="relative">
           <form
             onSubmit={(e) => { e.preventDefault(); void sendMessage(); }}
             className="flex items-end gap-2 rounded-2xl border border-line bg-surface py-1.5 pl-4 pr-1.5 focus-within:border-primary"
           >
             <div className="flex min-w-0 flex-1 flex-col">
-              <textarea
+              <AutoGrowTextarea
                 ref={textareaRef}
                 value={input}
-                onChange={(e) => setInput(e.target.value.slice(0, MAX_CHARS))}
+                onChange={(e) => setInput(e.target.value.slice(0, MAX_MESSAGE_CHARS))}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
@@ -265,18 +277,12 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
                 }}
                 // The keyboard slides in after focus; re-check the scroll once it has settled.
                 onFocus={() => window.setTimeout(() => scrollToBottom("auto"), 350)}
-                rows={1}
                 placeholder="Your reply…"
                 aria-label="Your message"
                 disabled={busy}
                 // 16px on phones: anything smaller makes iOS zoom the page when the field is focused.
-                className="min-h-[28px] w-full resize-none bg-transparent py-2 font-body text-base text-ink placeholder:text-ink-muted focus:outline-none sm:text-sm"
+                className="min-h-[28px] w-full bg-transparent py-2 font-body text-base text-ink placeholder:text-ink-muted focus:outline-none sm:text-sm"
               />
-              {input.length > MAX_CHARS * 0.8 && (
-                <span className={`mb-1 self-end font-mono text-[10px] ${input.length >= MAX_CHARS ? "text-red-500" : "text-ink-muted"}`}>
-                  {input.length}/{MAX_CHARS}
-                </span>
-              )}
             </div>
             <button
               type="submit"
@@ -287,6 +293,18 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
               <Icon name="arrow-right" size={16} strokeWidth={2} />
             </button>
           </form>
+          {/* Floats in the padding under the box: takes no room, so nothing moves when it appears. */}
+          <p className="pointer-events-none absolute right-2 top-full mt-0.5 font-mono text-xs leading-none">
+            {input.length >= MAX_MESSAGE_CHARS ? (
+              <span role="status" className="text-plume-500">
+                {input.length}/{MAX_MESSAGE_CHARS} · Limit reached
+              </span>
+            ) : input.length > 0 ? (
+              <span className="text-ink-muted">{input.length}/{MAX_MESSAGE_CHARS}</span>
+            ) : null}
+          </p>
+          </div>
+          </>
         )}
         </div>
       </div>

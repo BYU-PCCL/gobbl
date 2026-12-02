@@ -69,6 +69,20 @@ export default function DebatePage() {
     }
   }
 
+  async function reviewConversation() {
+    setLoading(true);
+    try {
+      const data = await fetchJson<DebateData>(`/api/debates?id=${debateId}`);
+      setDebate(data);
+      setAnalysis(data.analysis ?? null);
+      setResult(null);
+      setLoading(false);
+      if (!data.analysis) runAnalysis();
+    } catch {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
     if (status === "unauthenticated") { router.push("/"); return; }
     if (status === "authenticated" && debateId) {
@@ -94,7 +108,7 @@ export default function DebatePage() {
     // chat can own its own scrolling; the long results page needs its own scroll container.
     return (
       <div className="h-full overflow-y-auto">
-        <ScoreSummary result={result} />
+        <ScoreSummary result={result} onReview={reviewConversation} />
       </div>
     );
   }
@@ -143,18 +157,18 @@ export default function DebatePage() {
           <div className="flex items-center gap-1.5">
             <span className="font-body text-sm font-bold">{debate.personaInitials ?? "Partner"}</span>
             <span className="h-1 w-1 rounded-full bg-ink-muted" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-muted">
+            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
               {ideologyLabel}
             </span>
           </div>
-          <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-primary">
+          <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-primary">
             ● {debate.difficulty}
           </div>
         </div>
         {/* Phones get the civility score here instead of the meter row below, to leave room for the chat. */}
         {liveCivility != null && (
           <div className="flex flex-col items-end leading-none sm:hidden">
-            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">Civility</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">Civility</span>
             <span className="mt-0.5 font-mono text-sm font-bold text-forest-600 num-tabular">{liveCivility}</span>
           </div>
         )}
@@ -162,7 +176,7 @@ export default function DebatePage() {
 
       {/* Topic pill */}
       <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-bg px-2.5 py-2">
-        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">
+        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
           Topic
         </span>
         <span className="min-w-0 flex-1 truncate font-body text-xs font-semibold text-ink">
@@ -171,7 +185,7 @@ export default function DebatePage() {
       </div>
 
       {debate.difficulty === "Jerky Turkey" && !debate.completed && (
-        <p className="mt-2 font-body text-[11px] text-ink-soft">
+        <p className="mt-2 font-body text-xs text-ink-soft">
           Staying calm is the exercise. Wrap up whenever you&apos;ve had enough.
         </p>
       )}
@@ -179,7 +193,7 @@ export default function DebatePage() {
       {/* Live civility meter */}
       {liveCivility != null && (
         <div className="mt-2.5 hidden items-center gap-2.5 sm:flex">
-          <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">
+          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
             Civility
           </span>
           <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-bg">

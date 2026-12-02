@@ -28,11 +28,11 @@ export function StatsCard({ label, value, unit, tone = "neutral", delta }: Stats
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
           {label}
         </span>
         {delta && (
-          <span className={`font-mono text-[10px] font-semibold ${tones[tone]}`}>{delta}</span>
+          <span className={`font-mono text-[11px] font-semibold ${tones[tone]}`}>{delta}</span>
         )}
       </div>
       <div className="mt-1.5 flex items-baseline gap-1">
