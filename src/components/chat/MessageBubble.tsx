@@ -36,7 +36,7 @@ export function MessageBubble({
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
   const showFeedback = Boolean(feedback) && (pinned || hovered);
-  const scoreLabel = civilityScore != null ? `Civility ${Math.round(civilityScore * 10)}` : null;
+  const scoreLabel = civilityScore != null ? `Civility ${civilityScore.toFixed(1)} / 10` : null;
 
   return (
     <div className={`flex animate-slide-up ${isUser ? "justify-end" : "justify-start"} gap-2`}>
@@ -60,7 +60,7 @@ export function MessageBubble({
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path d="M5 13l4 4 10-10" stroke="rgb(31 73 55)" strokeWidth="3" strokeLinecap="round"/>
             </svg>
-            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-forest-600">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-forest-600">
               +{highlightDimension}
             </span>
           </div>
@@ -74,14 +74,20 @@ export function MessageBubble({
                 onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
                 onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
                 aria-expanded={showFeedback}
-                aria-label={`${scoreLabel}. Show why`}
-                className="flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-ink-muted underline decoration-dotted underline-offset-2"
+                aria-label={`${scoreLabel}. ${showFeedback ? "Hide" : "Show"} scorer's note`}
+                className="-my-2.5 flex min-h-[44px] items-center gap-1 py-2.5 font-mono text-xs font-semibold tracking-[0.02em] text-ink-muted"
               >
-                {scoreLabel}
-                <span aria-hidden className="text-[8px]">{showFeedback ? "x" : "?"}</span>
+                <span className="underline decoration-dotted underline-offset-2">
+                  {scoreLabel}
+                  <span aria-hidden>{" · "}</span>
+                  Scorer&apos;s note
+                </span>
+                <span aria-hidden className={`inline-flex transition-transform ${showFeedback ? "rotate-180" : ""}`}>
+                  <Icon name="chevron-down" size={12} />
+                </span>
               </button>
             ) : (
-              <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              <span className="font-mono text-xs font-semibold tracking-[0.02em] text-ink-muted">
                 {scoreLabel}
               </span>
             )}
