@@ -180,7 +180,7 @@ function SetupContent() {
 
         {isDaily && topic ? (
           <div className="relative rounded-2xl border-2 border-primary bg-surface p-4">
-            <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-primary">
+            <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-primary">
               {topic.category} · Daily
             </div>
             <div className="mt-1.5 font-display text-[20px] font-bold tracking-[-0.02em]">
@@ -204,7 +204,7 @@ function SetupContent() {
               <div className="min-w-0 flex-1">
                 {topic ? (
                   <>
-                    <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-primary">
+                    <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-primary">
                       {topic.category}
                     </div>
                     <div className="mt-1.5 truncate font-display text-[18px] font-bold tracking-[-0.02em]">
@@ -235,7 +235,7 @@ function SetupContent() {
                 {topicGroups.map((group) => (
                   <div key={group.label ?? "all"} className="border-b border-line last:border-b-0">
                     {group.label && (
-                      <div className="bg-bg px-3.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
+                      <div className="bg-bg px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
                         {group.label}
                       </div>
                     )}
@@ -258,7 +258,7 @@ function SetupContent() {
                         <div className="truncate font-body text-[13px] font-medium text-ink">
                           {t.title}
                         </div>
-                        <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">
+                        <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
                           {t.category}
                         </div>
                       </div>
@@ -290,7 +290,7 @@ function SetupContent() {
           <div className="font-body text-xs font-bold text-forest-700">
             {partner?.initials ?? "Your partner"} opposes you today.
           </div>
-          <div className="mt-0.5 font-body text-[11px] text-ink-soft">
+          <div className="mt-0.5 font-body text-xs text-ink-soft">
             {describeFlip(userBelief, partner?.beliefKey)}
           </div>
         </div>
@@ -329,7 +329,7 @@ function SetupContent() {
                 </div>
                 {selected && (
                   <div
-                    className={`absolute -top-2 right-3.5 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white`}
+                    className={`absolute -top-2 right-3.5 rounded-full px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-white`}
                     style={{ background: `var(--tw-color, currentColor)` }}
                   >
                     <span className={TONE_FG[meta.tone]}>Selected</span>
@@ -362,7 +362,7 @@ function SetupContent() {
           >
             <div className="min-w-0 flex-1">
               <div className="font-body text-sm font-semibold text-ink">Allow profanity</div>
-              <div className="mt-0.5 font-body text-[11px] text-ink-soft">
+              <div className="mt-0.5 font-body text-xs text-ink-soft">
                 {partner?.initials ?? "Your partner"} may curse when things get heated. No slurs, ever.
               </div>
             </div>
@@ -400,7 +400,7 @@ function SetupContent() {
               >
                 <span className="font-body text-sm font-semibold text-ink">{m.label}</span>
                 {m.disabled && (
-                  <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink-muted">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
                     Coming soon
                   </span>
                 )}

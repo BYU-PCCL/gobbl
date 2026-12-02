@@ -55,6 +55,7 @@ function LandingPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loginFailed, setLoginFailed] = useState(false);
 
   useEffect(() => {
     if (session) router.push("/dashboard");
@@ -67,10 +68,12 @@ function LandingPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setLoginFailed(false);
     setLoading(true);
     const res = await signIn("credentials", { username, password, redirect: false });
     setLoading(false);
     if (res?.error) {
+      setLoginFailed(true);
       setError("That username and password don't match. Check them and try again.");
     } else {
       router.push("/dashboard");
@@ -109,6 +112,7 @@ function LandingPage() {
   const switchMode = (next: "landing" | "login" | "register") => {
     setMode(next);
     setError("");
+    setLoginFailed(false);
   };
 
   if (mode !== "landing") {
@@ -131,12 +135,20 @@ function LandingPage() {
             <div className="mb-8">
               <FlatTurkey stage={isLogin ? 5 : 1} size={isLogin ? 96 : 72} />
               <h1 className="mt-4 font-display text-[32px] font-bold leading-none tracking-[-0.03em]">
-                {isLogin ? "Welcome back." : "Hatch your turkey."}
+                {isLogin
+                  ? "Welcome back."
+                  : TEST_MODE
+                    ? "Create your tester account."
+                    : "Hatch your turkey."}
               </h1>
               <p className="mt-2 font-body text-sm text-ink-soft">
                 {isLogin
-                  ? "Sign in to pick up where you left off."
-                  : "Every Thunderbird starts as an egg. Pick a username to begin."}
+                  ? TEST_MODE
+                    ? "Sign in only if you already created an account with your ID."
+                    : "Sign in to pick up where you left off."
+                  : TEST_MODE
+                    ? "First time? Enter the ID on your sheet and choose a password."
+                    : "Every Thunderbird starts as an egg. Pick a username to begin."}
               </p>
             </div>
 
@@ -185,6 +197,19 @@ function LandingPage() {
               {error && (
                 <p role="alert" className="font-body text-sm text-plume-500">
                   {error}
+                </p>
+              )}
+              {isLogin && loginFailed && (
+                <p className="font-body text-sm text-ink-soft">
+                  First time here?{" "}
+                  <button
+                    type="button"
+                    data-track="login-failed-create"
+                    onClick={() => switchMode("register")}
+                    className="font-semibold text-primary underline-offset-2 hover:underline"
+                  >
+                    Create your account
+                  </button>
                 </p>
               )}
               <Button type="submit" className="w-full" disabled={loading} loading={loading}>

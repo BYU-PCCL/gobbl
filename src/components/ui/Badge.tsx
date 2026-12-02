@@ -43,7 +43,7 @@ const tones: Record<NonNullable<BadgeProps["tone"]>, Record<NonNullable<BadgePro
 };
 
 const sizes = {
-  sm: "text-[10px] px-2 py-[3px] tracking-[0.06em]",
+  sm: "text-[11px] px-2 py-[3px] tracking-[0.06em]",
   md: "text-[11px] px-2.5 py-1 tracking-[0.05em]",
 };
 

@@ -7,6 +7,7 @@ import { getAIResponse, scoreCivility, scoreConversationHolistic, ChatMessage } 
 import { calculateXP, calculateFeathers, getLevelInfo, checkNewBadges, getMaxTurns, TOP_TIER } from "@/lib/gamification";
 import { parseEquippedCosmetics } from "@/lib/shop";
 import { fallbackHolisticFromUserMessages, parseStoredDimensions } from "@/lib/civility";
+import { MAX_MESSAGE_CHARS } from "@/lib/chatLimits";
 import { getPersonaById, pickPersona, isTier } from "@/lib/personas/pool";
 
 export async function POST(req: Request) {
@@ -18,6 +19,10 @@ export async function POST(req: Request) {
   const userId = (session.user as { id: string }).id;
   const { debateId, message, finish } = await req.json();
   const hasMessage = typeof message === "string" && message.trim().length > 0;
+
+  if (hasMessage && message.length > MAX_MESSAGE_CHARS) {
+    return NextResponse.json({ error: `Messages can be up to ${MAX_MESSAGE_CHARS} characters.` }, { status: 400 });
+  }
 
   if (!hasMessage && !finish) {
     return NextResponse.json({ error: "Message is empty" }, { status: 400 });

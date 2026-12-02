@@ -21,10 +21,10 @@ export function XPBar({ current, max, level, levelName, showLabel = true }: XPBa
     <div className="space-y-1.5">
       {showLabel && (
         <div className="flex items-baseline justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
             Level {level} · {levelName}
           </span>
-          <span className="font-mono text-[10px] text-ink-muted num-tabular">
+          <span className="font-mono text-[11px] text-ink-muted num-tabular">
             {max > 0 ? `${current} / ${max} XP` : "MAX"}
           </span>
         </div>

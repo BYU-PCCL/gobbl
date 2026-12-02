@@ -33,10 +33,10 @@ export function DailyChallenge({ topic, completed = false, className = "" }: Dai
 
       <div className="relative">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ochre">
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ochre">
             {completed ? "Completed today" : `Today's Gobble · ${topic.category}`}
           </span>
-          <span className="font-mono text-[10px] text-bg/60">
+          <span className="font-mono text-[11px] text-bg/60">
             {completed ? <Icon name="check" size={14} label="Completed" /> : "6h left"}
           </span>
         </div>
@@ -67,7 +67,7 @@ export function DailyChallenge({ topic, completed = false, className = "" }: Dai
             >
               Start practice
             </Link>
-            <div className="mt-3 font-mono text-[10px] text-bg/55">+50 feathers · +120 XP</div>
+            <div className="mt-3 font-mono text-[11px] text-bg/55">+50 feathers · +120 XP</div>
           </>
         )}
 
