@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${bricolage.variable} ${dmSans.variable} ${jetbrains.variable}`}
     >
-      <body className="min-h-screen antialiased font-body bg-bg text-ink">
+      <body className="min-h-dvh antialiased font-body bg-bg text-ink">
         <Providers>
           {children}
           {/* Tester deployment only; renders nothing and loads no tracking on the public app. */}

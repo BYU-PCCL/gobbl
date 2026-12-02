@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { TopAppBar } from "./TopAppBar";
 import { BottomNav } from "./BottomNav";
@@ -23,13 +23,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isDebateView = /^\/chat\/[^/]+$/.test(pathname) && pathname !== "/chat/setup";
   useVisualViewportHeight(isDebateView);
 
+  // The shell is the only thing that scrolls (its <main>, or the chat's own region). Lock the
+  // document behind it; otherwise phones get a second, outer scroll that fights the inner one.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("app-locked");
+    return () => root.classList.remove("app-locked");
+  }, []);
+
   return (
-    <div className="flex h-[var(--vvh,100dvh)] w-full bg-bg">
+    <div className="fixed inset-x-0 top-0 flex h-[var(--vvh,100dvh)] w-full bg-bg">
       <SideNav user={user} />
       <div className="flex min-w-0 flex-1 flex-col">
         {!isDebateView && <TopAppBar user={user} />}
         <main
-          className={isDebateView ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-y-auto"}
+          className={isDebateView ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-y-auto overscroll-contain"}
         >
           {isDebateView ? (
             children

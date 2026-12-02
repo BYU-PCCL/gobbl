@@ -213,7 +213,7 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
       </div>
 
       {/* Scroll region */}
-      <div ref={scrollRef} className="relative flex-1 overflow-y-auto px-4 py-4 sm:px-8">
+      <div ref={scrollRef} className="relative flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-3.5">
         {messages.map((m, i) => (
           <div key={i} ref={i === messages.length - 1 ? lastBubbleRef : undefined}>
