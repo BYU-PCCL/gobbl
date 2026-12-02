@@ -13,6 +13,7 @@ import { BadgeMark } from "../gamification/BadgeMark";
 
 interface ScoreSummaryProps {
   result: FinishResult;
+  onReview?: () => void;
 }
 
 function LevelUpOverlay({
@@ -83,33 +84,42 @@ function LevelUpOverlay({
 }
 
 /** Hover (mouse) or tap/click (touch, keyboard) the label to read what the dimension means. */
-function DimensionRow({ dimKey, value }: { dimKey: string; value: number }) {
+function DimensionRow({
+  dimKey,
+  value,
+  pinned,
+  onToggle,
+}: {
+  dimKey: string;
+  value: number;
+  pinned: boolean;
+  onToggle: () => void;
+}) {
   const label = DIMENSION_LABELS[dimKey as keyof typeof DIMENSION_LABELS] || dimKey;
   const description = DIMENSION_DESCRIPTIONS[dimKey as keyof typeof DIMENSION_DESCRIPTIONS];
-  const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
   const open = pinned || hovered;
   const pct = (value / 10) * 100;
 
   return (
-    <div>
+    <div data-dimension-row>
       <div className="relative mb-1.5 flex items-baseline justify-between gap-3">
         {description ? (
           <button
             type="button"
-            onClick={() => setPinned((p) => !p)}
+            onClick={onToggle}
             onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
             onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
             aria-expanded={open}
-            className="flex items-center gap-1.5 text-left font-body text-[13px] font-semibold text-ink underline decoration-line decoration-dotted underline-offset-4"
+            aria-label={`What ${label} means`}
+            className="-my-2.5 flex min-h-[44px] items-center gap-1.5 py-2.5 text-left font-body text-[13px] font-semibold text-ink underline decoration-line decoration-dotted underline-offset-4"
           >
             {label}
-            <span
-              aria-hidden
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-ink-muted text-[10px] font-bold leading-none text-ink-muted"
-            >
-              ?
-            </span>
+            <Icon
+              name="chevron-right"
+              size={12}
+              className={`shrink-0 text-ink-muted transition-transform ${open ? "-rotate-90" : "rotate-90"}`}
+            />
           </button>
         ) : (
           <span className="font-body text-[13px] font-semibold text-ink">{label}</span>
@@ -147,10 +157,32 @@ function LedgerRow({ label, value, tone = "text-ink" }: { label: string; value: 
   );
 }
 
-export function ScoreSummary({ result }: ScoreSummaryProps) {
+export function ScoreSummary({ result, onReview }: ScoreSummaryProps) {
   const isGreat = result.overallScore >= 7;
   const didLevelUp = result.previousLevel !== undefined && result.newLevel > result.previousLevel;
   const [showLevelUp, setShowLevelUp] = useState(didLevelUp);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+
+  // Close an open skill note on any tap outside the skill labels, or on Escape.
+  useEffect(() => {
+    if (openKey === null) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      // Only the skill labels are exempt (they toggle themselves). The open note floats over
+      // the next row's label, so a tap on the note has to close it too.
+      if (target && target.closest?.("[data-dimension-row] button")) return;
+      setOpenKey(null);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenKey(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openKey]);
 
   const scoreTone =
     result.overallScore >= 8
@@ -195,7 +227,7 @@ export function ScoreSummary({ result }: ScoreSummaryProps) {
           )}
           {result.feedback && (
             <figure className="mt-5 max-w-xl rounded-2xl border border-line bg-surface px-4 py-3 text-left">
-              <figcaption className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">
+              <figcaption className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
                 What the scorer noticed
               </figcaption>
               <blockquote className="mt-1 font-body text-sm leading-relaxed text-ink">
@@ -209,10 +241,17 @@ export function ScoreSummary({ result }: ScoreSummaryProps) {
       <div className="mt-8 grid gap-4 lg:mt-10 lg:grid-cols-2 lg:gap-6">
         {result.dimensions && (
           <section className="rounded-2xl border border-line bg-surface p-5 lg:row-span-2 lg:self-start">
-            <h3 className="mb-4 font-display text-lg font-bold tracking-[-0.02em]">Civility breakdown</h3>
+            <h3 className="mb-3 font-display text-lg font-bold tracking-[-0.02em]">Civility breakdown</h3>
+            <p className="-mt-2 mb-4 font-body text-xs text-ink-muted">Tap a skill to see what it means.</p>
             <div className="space-y-4">
               {Object.entries(result.dimensions).map(([key, value]) => (
-                <DimensionRow key={key} dimKey={key} value={value} />
+                <DimensionRow
+                  key={key}
+                  dimKey={key}
+                  value={value}
+                  pinned={openKey === key}
+                  onToggle={() => setOpenKey((k) => (k === key ? null : key))}
+                />
               ))}
             </div>
           </section>
@@ -248,7 +287,15 @@ export function ScoreSummary({ result }: ScoreSummaryProps) {
             Feathers earned
           </h3>
           <p className="mb-2 mt-1 font-body text-xs text-ink-muted">
-            From how much you took part. Spend them in the shop.
+            From how much you took part. Spend them in{" "}
+            <Link
+              href="/shop"
+              data-track="results-shop"
+              className="font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              the shop
+            </Link>
+            .
           </p>
           <LedgerRow label="Messages sent" value={`+${result.feathers.base}`} />
           {result.feathers.difficultyBonus !== 0 && (
@@ -291,6 +338,16 @@ export function ScoreSummary({ result }: ScoreSummaryProps) {
         <Link href="/chat">
           <Button className="w-full sm:w-auto">Start another conversation</Button>
         </Link>
+        {onReview && (
+          <Button
+            variant="secondary"
+            onClick={onReview}
+            data-track="results-review"
+            className="w-full sm:w-auto"
+          >
+            See feedback on each message
+          </Button>
+        )}
         <Link href="/dashboard">
           <Button variant="secondary" className="w-full sm:w-auto">Back to home</Button>
         </Link>
