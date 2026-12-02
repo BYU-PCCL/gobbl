@@ -259,6 +259,7 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
               Up to {maxTurns} messages. Wrap up whenever you&apos;re done.
             </p>
           )}
+          <div className="relative">
           <form
             onSubmit={(e) => { e.preventDefault(); void sendMessage(); }}
             className="flex items-end gap-2 rounded-2xl border border-line bg-surface py-1.5 pl-4 pr-1.5 focus-within:border-primary"
@@ -292,8 +293,8 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
               <Icon name="arrow-right" size={16} strokeWidth={2} />
             </button>
           </form>
-          {/* Sits under the box in a fixed-height line, so nothing moves when it appears. */}
-          <p className="mt-1 h-4 pr-2 text-right font-mono text-xs leading-4">
+          {/* Floats in the padding under the box: takes no room, so nothing moves when it appears. */}
+          <p className="pointer-events-none absolute right-2 top-full mt-0.5 font-mono text-xs leading-none">
             {input.length >= MAX_MESSAGE_CHARS ? (
               <span role="status" className="text-plume-500">
                 {input.length}/{MAX_MESSAGE_CHARS} · Limit reached
@@ -302,6 +303,7 @@ export function ChatInterface({ debateId, initialMessages, maxTurns, onFinish, o
               <span className="text-ink-muted">{input.length}/{MAX_MESSAGE_CHARS}</span>
             ) : null}
           </p>
+          </div>
           </>
         )}
         </div>
